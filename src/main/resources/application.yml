@@ -1,0 +1,46 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: Api-Gateway1
+
+  data:
+    redis:
+      host: communal-anemone-124705.upstash.io
+      port: 6379
+      password: gQAAAAAAAechAAIgcDE2OTBhY2Y1NzMyODc0OWRjYTdhNDgxN2UzZDI0MjFiOQ  
+      ssl:
+        enabled: true
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: Auth-Service
+              uri: lb://Auth-Service
+              predicates:
+                - Path=/auth/**
+
+            - id: SweggyOrder-Service1
+              uri: lb://SweggyOrder-Service1
+              predicates:
+                - Path=/login/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 10
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+
+
+
+
+
